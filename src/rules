@@ -59,7 +59,10 @@ ifeq ($(DEB_HOST_ARCH), riscv64)
     export DOTNET_gcServer = 0
 #   csc/VBCSCompiler deadlocks on riscv64 when running ReadyToRun code, even
 #   with DOTNET_PROCESSOR_COUNT=4. See filipnavara/dotnet-riscv#19.
-    export DOTNET_ReadyToRun = 0
+#   Only exclude the compiler assemblies: a global DOTNET_ReadyToRun=0 makes
+#   new MSBuild nodes too slow to start under emulation and they miss
+#   MSBuild's hard-coded 30s connection timeout (MSB4223).
+    export DOTNET_ReadyToRunExcludeList = csc;vbc;VBCSCompiler;Microsoft.CodeAnalysis;Microsoft.CodeAnalysis.CSharp;Microsoft.CodeAnalysis.VisualBasic
     DOTNET_MSBUILD_ARGS += /p:BuildInParallel=false
 endif
 
