@@ -31,6 +31,7 @@ on:
 
 jobs:
   inputs-summary:
+    name: Workflow inputs
     runs-on: ubuntu-latest
     steps:
       - name: Summarize workflow inputs
@@ -42,6 +43,7 @@ jobs:
             <<< "$INPUTS" >> "$GITHUB_STEP_SUMMARY"
 
   build-orig-tarball:
+    needs: [inputs-summary]
     if: ${{ ! inputs.bootstrap }}
     runs-on: ubuntu-latest
     steps:
@@ -67,6 +69,7 @@ jobs:
           path: ${{ steps.build-orig-tarball.outputs.tarball-path }}
 
   bootstrap-sdk:
+    needs: [inputs-summary]
     if: ${{ inputs.bootstrap }}
     runs-on: [self-hosted, large, noble, X64]
     strategy:
