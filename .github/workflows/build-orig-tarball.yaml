@@ -30,6 +30,17 @@ on:
 
 
 jobs:
+  inputs-summary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Summarize workflow inputs
+        env:
+          INPUTS: ${{ toJSON(inputs) }}
+        run: |
+          jq -r '"### Inputs", "", "| Input | Value |", "|---|---|",
+            (to_entries[] | "| \(.key) | \(if .value == "" then "_(empty)_" else "`\(.value)`" end) |")' \
+            <<< "$INPUTS" >> "$GITHUB_STEP_SUMMARY"
+
   build-orig-tarball:
     if: ${{ ! inputs.bootstrap }}
     runs-on: ubuntu-latest
