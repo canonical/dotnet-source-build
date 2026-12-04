@@ -1,3 +1,64 @@
+dotnet10 (10.0.116-10.0.16-0ubuntu1) tenacious; urgency=medium
+
+  * New upstream release
+  * SECURITY UPDATE: denial of service
+    - CVE-2026-128145: Excessive CPU use during JSON and CBOR validation.
+  * SECURITY UPDATE: security feature bypass
+    - CVE-2026-133284: OCSP response validation can allow TLS certificate
+      authentication bypass.
+  * SECURITY UPDATE: denial of service
+    - CVE-2026-133285: Crafted ZIP stored-entry size metadata can bypass length
+      checks and cause denial of service.
+  * SECURITY UPDATE: denial of service
+    - CVE-2026-133286: Hash-flooding denial of service in COSE_Sign1 label
+      handling.
+  * SECURITY UPDATE: denial of service
+    - CVE-2026-133289: CPU denial of service through costly ASP.NET Core
+      Identity Unicode normalization.
+  * SECURITY UPDATE: elevation of privilege
+    - CVE-2026-133290: Negotiate authentication can fail to bind LDAP SIDs to
+      Kerberos principals on Linux.
+  * SECURITY UPDATE: denial of service
+    - CVE-2026-133291: XML formatter registration suppresses child validation
+      for System.Xml.Linq.XObject and System.Xml.XmlNode.
+  * SECURITY UPDATE: denial of service
+    - CVE-2026-133292: Stop Newtonsoft-based MVC deserialization when
+      ModelState reaches its maximum retained error count.
+  * SECURITY UPDATE: denial of service
+    - CVE-2026-133295: gRPC JSON transcoding AnyConverter scans Utf8JsonReader
+      copies instead of allocating nested JsonDocument subtrees.
+  * SECURITY UPDATE: denial of service
+    - CVE-2026-133296: Kestrel tracks body read rates per HTTP/2 or HTTP/3
+      stream and aborts individually slow streams instead of the aggregate
+      connection.
+  * SECURITY UPDATE: information disclosure
+    - CVE-2026-133297: Blazor Server render-buffer lifetime race can disclose
+      another circuit's data.
+  * SECURITY UPDATE: denial of service
+    - CVE-2026-133298: MVC collection indexes are de-duplicated with
+      OrdinalIgnoreCase before binding.
+  * SECURITY UPDATE: denial of service
+    - CVE-2026-133299: SignalR WebSocket transport completes its application
+      input after the send loop even when close is not graceful.
+  * SECURITY UPDATE: security feature bypass
+    - CVE-2026-133301: Incorrect Unix TLS endpoint channel-binding calculation
+      can affect authentication security.
+  * SECURITY UPDATE: remote code execution
+    - CVE-2026-136567: Culture-sensitive package-source mapping can bypass
+      configured mappings; normalize with ToLowerInvariant.
+  * SECURITY UPDATE: denial of service
+    - CVE-2026-136568: Quadratic error accumulation during ASP.NET Core
+      validation can cause denial of service.
+  * SECURITY UPDATE: denial of service
+    - CVE-2026-136570: Unbounded System.Text.Json property-name caching can
+      exhaust memory.
+  * SECURITY UPDATE: denial of service
+    - CVE-2026-136581: Passkey attestation/assertion bounds, COSE/RSA/EC
+      validation, EF passkey projection/transaction changes, UserPasskeyInfo
+      behavior and generated Blazor account template passkey limit.
+
+ -- Nicolas Rincon <nicolas.ballesteros@canonical.com>  Wed, 09 Dec 2026 09:51:52 -0500
+
 dotnet10 (10.0.115-10.0.15-0ubuntu1) tenacious; urgency=medium
 
   * New upstream release
