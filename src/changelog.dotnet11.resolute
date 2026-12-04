@@ -1,3 +1,9 @@
+dotnet11 (11.0.100-11.0.0~bootstrap+riscv64-0ubuntu1~26.04.1~ppa1) resolute; urgency=medium
+
+  * Stage 1 bootstrap for riscv64 (cross-built CoreCLR SDK).
+
+ -- Nicolas Rincon <nicolas.ballesteros@canonical.com>  Fri, 04 Dec 2026 15:46:26 -0500
+
 dotnet11 (11.0.100-11.0.0-0ubuntu1~26.04.1~ppa1) resolute; urgency=medium
 
   * New upstream release
