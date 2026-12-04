@@ -50,9 +50,35 @@ ifeq ($(UBUNTU_2310_OR_GREATER), true)
 endif
 endif
 
+ifeq ($(DEB_HOST_ARCH), riscv64)
+#   riscv64 builders are emulated and previous builds failed, suspected OOM.
+#   Build the VMR repos sequentially and limit the parallelism inside each
+#   repo build (MSBuild nodes, native make/ninja jobs) and use workstation GC.
+    export DOTNET_PROCESSOR_COUNT = 4
+    export OMP_NUM_THREADS = 4
+    export DOTNET_gcServer = 0
+#   csc/VBCSCompiler deadlocks on riscv64 when running ReadyToRun code, even
+#   with DOTNET_PROCESSOR_COUNT=4. See filipnavara/dotnet-riscv#19.
+#   Only exclude the compiler assemblies: a global DOTNET_ReadyToRun=0 makes
+#   new MSBuild nodes too slow to start under emulation and they miss
+#   MSBuild's hard-coded 30s connection timeout (MSB4223).
+    export DOTNET_ReadyToRunExcludeList = csc;vbc;VBCSCompiler;Microsoft.CodeAnalysis;Microsoft.CodeAnalysis.CSharp;Microsoft.CodeAnalysis.VisualBasic
+    DOTNET_MSBUILD_ARGS += /p:BuildInParallel=false
+#   csc hangs and MSBuild node crashes (MSB4166) are still intermittent on the
+#   emulated builders: retry the build (it resumes at the failed repo) and
+#   treat 2 hours without output as a hang instead of waiting for Launchpad's
+#   25 hour inactivity timeout.
+    DOTNET_BUILD_WRAPPER = bash debian/eng/run-build-with-retry.sh 3 120
+#   clang < 20 does not implement stack clash protection for RISC-V, so dpkg's
+#   -fno-stack-clash-protection is an unused argument. The runtime's CMake
+#   checks use -Werror, so every check fails on noble (clang 18).
+    export DEB_CFLAGS_MAINT_STRIP += -fno-stack-clash-protection
+    export DEB_CXXFLAGS_MAINT_STRIP += -fno-stack-clash-protection
+endif
+
 ifeq ($(DOTNET_CONTAINS_BOOTSTRAPPING_SDK), true)
     DOTNET_BUILD_ARGS += --clean-while-building
-    ifneq ($(filter $(DEB_HOST_ARCH),s390x ppc64el),)
+    ifneq ($(filter $(DEB_HOST_ARCH),s390x ppc64el riscv64),)
         DOTNET_BUILD_ARGS += --with-sdk $(CURDIR)/dotnet
     endif
 else
@@ -164,13 +190,18 @@ ifeq ($(DOTNET_CONTAINS_BOOTSTRAPPING_SDK), false)
 	    "$(DOTNET_ROOT_DIR)" \
 	    "$(DOTNET_PREVIOUS_BUILT_DIR)"
 endif
-	VERBOSE=1 ./build.sh $(DOTNET_BUILD_ARGS) \
+	date
+	VERBOSE=1 $(DOTNET_BUILD_WRAPPER) ./build.sh $(DOTNET_BUILD_ARGS) \
 	-- \
 	/v:n \
 	/p:SkipPortableRuntimeBuild=true \
 	/p:LogVerbosity=n \
 	/p:MinimalConsoleLogOutput=false \
-	/p:ContinueOnPrebuiltBaselineError=true
+	/p:ContinueOnPrebuiltBaselineError=true \
+	$(DOTNET_MSBUILD_ARGS) \
+	|| { date; vmstat --stats --unit MiB; \
+	     find /tmp -name 'MSBuild_*.failure.txt' -exec tail -n 50 {} +; \
+	     exit 1; }
 
 	tree
 
