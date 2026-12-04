@@ -34,7 +34,20 @@ on:
 
 
 jobs:
+  inputs-summary:
+    name: Workflow inputs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Summarize workflow inputs
+        env:
+          INPUTS: ${{ toJSON(inputs) }}
+        run: |
+          jq -r '"### Inputs", "", "| Input | Value |", "|---|---|",
+            (to_entries[] | "| \(.key) | \(if .value == "" then "_(empty)_" else "`\(.value)`" end) |")' \
+            <<< "$INPUTS" >> "$GITHUB_STEP_SUMMARY"
+
   build-orig-tarball:
+    needs: [inputs-summary]
     if: ${{ ! inputs.bootstrap }}
     runs-on: ubuntu-latest
     steps:
@@ -60,6 +73,7 @@ jobs:
           path: ${{ steps.build-orig-tarball.outputs.tarball-path }}
 
   bootstrap-sdk:
+    needs: [inputs-summary]
     if: ${{ inputs.bootstrap }}
     runs-on: [self-hosted, large, noble, X64]
     strategy:

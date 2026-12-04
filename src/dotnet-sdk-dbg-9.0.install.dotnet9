@@ -1,1 +1,0 @@
-artifacts/debug-symbols/sdk/${env:DOTNET_MAJOR}.${env:DOTNET_MINOR}.* ${env:DOTNET_ROOT_DIR}/sdk
