@@ -1,2 +1,0 @@
-#dotnet9 is virtual, as dotnet community is used to install from it (in MS and RH)
-dotnet9: empty-binary-package
